@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Application Launcher</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+    --primary:#3E5F94;
+    --primary-hover:#5A7CB3;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    font-family:'Inter',sans-serif;
+
+    background:#ffffff;
+
+    color:#1d1d1f;
+
+    padding:20px;
+
+}
+
+.container{
+
+    width:100%;
+
+    max-width:900px;
+
+    margin:auto;
+
+}
+
+.title{
+
+    font-size:clamp(22px,3vw,30px);
+
+    font-weight:700;
+
+    margin-bottom:18px;
+
+    letter-spacing:-0.5px;
+
+}
+
+/* ---------------- Grid ---------------- */
+
+.grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(3,minmax(0,1fr));
+
+    gap:clamp(10px,1.8vw,18px);
+
+}
+
+/* ---------------- Card ---------------- */
+
+.card{
+
+    aspect-ratio:1 / 1;
+
+    width:100%;
+
+    background:#ffffff;
+
+    border:2px solid var(--primary);
+
+    border-radius:22px;
+
+    text-decoration:none;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+    transition:
+
+        transform .22s ease,
+
+        box-shadow .22s ease,
+
+        border-color .22s ease;
+
+    box-shadow:
+
+        0 4px 14px rgba(0,0,0,.05);
+
+}
+
+.card:hover{
+
+    transform:translateY(-4px);
+
+    border-color:var(--primary-hover);
+
+    box-shadow:
+
+        0 16px 32px rgba(0,0,0,.10);
+
+}
+
+.card:active{
+
+    transform:translateY(-1px);
+
+}
+
+/* ---------------- Icon ---------------- */
+
+.app-icon{
+
+    width:clamp(42px,28%,68px);
+
+    height:clamp(42px,28%,68px);
+
+    object-fit:contain;
+
+    margin-bottom:10px;
+
+    pointer-events:none;
+
+    user-select:none;
+
+}
+
+/* ---------------- Text ---------------- */
+
+.card span{
+
+    font-size:clamp(12px,1.3vw,15px);
+
+    font-weight:600;
+
+    color:#1d1d1f;
+
+    text-align:center;
+
+    padding:0 8px;
+
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width:768px){
+
+.grid{
+
+grid-template-columns:repeat(3,1fr);
+
+}
+
+}
+
+@media (max-width:540px){
+
+.grid{
+
+grid-template-columns:repeat(2,1fr);
+
+}
+
+}
+
+@media (max-width:360px){
+
+.grid{
+
+grid-template-columns:1fr;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="title">
+Application
+</div>
+
+<div class="grid">
+
+<a class="card" href="#">
+<img class="app-icon" src="images/calendar.svg" alt="">
+<span>Calendar</span>
+</a>
+
+<a class="card" href="#">
+<img class="app-icon" src="images/todo.svg" alt="">
+<span>To Do</span>
+</a>
+
+<a class="card" href="#">
+<img class="app-icon" src="images/planner.svg" alt="">
+<span>Planner</span>
+</a>
+
+<a class="card" href="#">
+<img class="app-icon" src="images/outlook.svg" alt="">
+<span>Outlook</span>
+</a>
+
+<a class="card" href="#">
+<img class="app-icon" src="images/teams.svg" alt="">
+<span>Teams</span>
+</a>
+
+<a class="card" href="#">
+<img class="app-icon" src="images/sharepoint.svg" alt="">
+<span>SharePoint</span>
+</a>
+
+<a class="card" href="#">
+<img class="app-icon" src="images/nhc.svg" alt="">
+<span>App NHC</span>
+</a>
+
+<a class="card" href="#">
+<img class="app-icon" src="images/dolphin.svg" alt="">
+<span>Dolphin</span>
+</a>
+
+<a class="card" href="#">
+<img class="app-icon" src="images/food.svg" alt="">
+<span>Food Corner</span>
+</a>
+
+</div>
+
+</div>
+
+</body>
+</html>
