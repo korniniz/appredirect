@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge Management</title>
+
+  <style>
+    :root{
+      --brand:#174ea6;
+      --brand-2:#2f6edb;
+      --text:#14213d;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --white:#ffffff;
+      --shadow:0 8px 24px rgba(15,23,42,.08);
+    }
+
+    *{ box-sizing:border-box; }
+
+    html,body{
+      margin:0;
+      padding:0;
+      width:100%;
+      background:transparent;
+      font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+      color:var(--text);
+    }
+
+    button,input{ font:inherit; }
+
+    .km-wrap{
+      width:100%;
+      padding:18px;
+    }
+
+    .km-title{
+      text-align:center;
+      margin-bottom:24px;
+    }
+
+    .km-title h1{
+      margin:0;
+      font-size:clamp(28px,3vw,42px);
+      line-height:1.15;
+      letter-spacing:-.4px;
+    }
+
+    .km-title p{
+      margin:8px 0 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+
+
+
+
+    .section{
+      margin-bottom:28px;
+    }
+
+    .section-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .section-title h2{
+      margin:0;
+      font-size:20px;
+    }
+
+    .section-title small{
+      color:var(--muted);
+    }
+
+    .dept-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:16px;
+    }
+
+    .dept-card{
+      border:1px solid var(--line);
+      background:var(--white);
+      border-radius:16px;
+      padding:18px;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      min-height:102px;
+      cursor:pointer;
+      transition:.2s ease;
+      box-shadow:0 3px 12px rgba(15,23,42,.04);
+    }
+
+    .dept-card:hover,
+    .dept-card.active{
+      transform:translateY(-2px);
+      border-color:#b8d2ff;
+      box-shadow:var(--shadow);
+      background:#fbfdff;
+    }
+
+    .dept-icon{
+      width:54px;
+      height:54px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      color:#fff;
+      flex:0 0 auto;
+      font-size:24px;
+    }
+
+    .dept-card:nth-child(1) .dept-icon{ background:#4f6ec5; }
+    .dept-card:nth-child(2) .dept-icon{ background:#3278df; }
+    .dept-card:nth-child(3) .dept-icon{ background:#8b5fc7; }
+    .dept-card:nth-child(4) .dept-icon{ background:#34a36f; }
+    .dept-card:nth-child(5) .dept-icon{ background:#f59f29; }
+    .dept-card:nth-child(6) .dept-icon{ background:#39aebf; }
+    .dept-card:nth-child(7) .dept-icon{ background:#5178d3; }
+
+    .dept-meta{
+      flex:1;
+      min-width:0;
+    }
+
+    .dept-name{
+      font-weight:700;
+      font-size:17px;
+      margin-bottom:5px;
+    }
+
+    .dept-desc{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.4;
+    }
+
+    .arrow{
+      color:#60708c;
+      font-size:23px;
+    }
+
+    .filter-bar{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:10px;
+      margin-bottom:16px;
+    }
+
+    .filter-label{
+      font-weight:700;
+      margin-right:4px;
+    }
+
+    .chip{
+      border:1px solid var(--line);
+      background:#fff;
+      color:#2f3b52;
+      border-radius:999px;
+      padding:9px 16px;
+      cursor:pointer;
+      transition:.15s;
+    }
+
+    .chip:hover{ border-color:#a9c7f7; }
+
+    .chip.active{
+      background:var(--brand);
+      border-color:var(--brand);
+      color:#fff;
+    }
+
+    .knowledge-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:16px;
+    }
+
+    .knowledge-card{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:16px;
+      overflow:hidden;
+      box-shadow:0 4px 14px rgba(15,23,42,.05);
+      transition:.2s ease;
+      display:flex;
+      flex-direction:column;
+      min-height:265px;
+    }
+
+    .knowledge-card:hover{
+      transform:translateY(-3px);
+      box-shadow:var(--shadow);
+    }
+
+    .thumb{
+      min-height:132px;
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,.85), transparent 25%),
+        linear-gradient(135deg,#eaf2ff,#f7fbff);
+    }
+
+    .thumb::after{
+      content:"";
+      position:absolute;
+      width:140px;
+      height:140px;
+      border-radius:50%;
+      right:-45px;
+      bottom:-65px;
+      background:rgba(23,78,166,.08);
+    }
+
+    .thumb-icon{
+      position:absolute;
+      right:20px;
+      bottom:18px;
+      font-size:54px;
+      z-index:1;
+    }
+
+    .badge{
+      position:relative;
+      z-index:2;
+      color:#fff;
+      font-weight:700;
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:var(--brand);
+    }
+
+    .badge.hrd{background:#7b57c2;}
+    .badge.acc{background:#26a269;}
+    .badge.ops{background:#e38b20;}
+    .badge.doc{background:#2999a8;}
+    .badge.gen{background:#4f6ec5;}
+
+    .knowledge-body{
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      flex:1;
+    }
+
+    .knowledge-title{
+      margin:0 0 6px;
+      font-size:17px;
+    }
+
+    .knowledge-desc{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.5;
+      flex:1;
+    }
+
+    .knowledge-footer{
+      margin-top:14px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      color:#718096;
+      font-size:12px;
+    }
+
+    .type-label{
+      display:flex;
+      align-items:center;
+      gap:7px;
+    }
+
+    .bookmark{
+      border:none;
+      background:transparent;
+      cursor:pointer;
+      font-size:17px;
+      color:#64748b;
+    }
+
+    .bookmark.saved{ color:#f59e0b; }
+
+    .empty{
+      display:none;
+      text-align:center;
+      border:1px dashed #cbd5e1;
+      border-radius:16px;
+      background:#fff;
+      padding:40px 20px;
+      color:var(--muted);
+    }
+
+    @media (max-width:900px){
+      .dept-grid,
+      .knowledge-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+    }
+
+    @media (max-width:620px){
+      .km-wrap{ padding:10px; }
+
+      .dept-grid,
+      .knowledge-grid{
+        grid-template-columns:1fr;
+      }
+
+      .section-title{
+        align-items:flex-start;
+        flex-direction:column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="km-wrap">
+
+    <div class="km-title">
+      <h1>Knowledge Management</h1>
+      <p>ศูนย์รวมความรู้ แยกตามแผนก เพื่อให้ค้นหาและใช้งานได้ง่าย</p>
+    </div>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>👥 Browse by Department</h2>
+        <small>เลือกแผนกเพื่อกรองข้อมูล</small>
+      </div>
+
+      <div class="dept-grid">
+        <div class="dept-card active" data-dept="all">
+          <div class="dept-icon">🏢</div>
+          <div class="dept-meta">
+            <div class="dept-name">All Departments</div>
+            <div class="dept-desc">ความรู้จากทุกแผนก</div>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+
+        <div class="dept-card" data-dept="ict">
+          <div class="dept-icon">💻</div>
+          <div class="dept-meta">
+            <div class="dept-name">ICT</div>
+            <div class="dept-desc">IT System, Support & Security</div>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+
+        <div class="dept-card" data-dept="hrd">
+          <div class="dept-icon">👥</div>
+          <div class="dept-meta">
+            <div class="dept-name">HRD</div>
+            <div class="dept-desc">People & Employee Services</div>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+
+        <div class="dept-card" data-dept="accounting">
+          <div class="dept-icon">🧮</div>
+          <div class="dept-meta">
+            <div class="dept-name">Accounting</div>
+            <div class="dept-desc">Finance, Billing & Expense</div>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+
+        <div class="dept-card" data-dept="operations">
+          <div class="dept-icon">⚙️</div>
+          <div class="dept-meta">
+            <div class="dept-name">Operations</div>
+            <div class="dept-desc">Daily Operation Process</div>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+
+        <div class="dept-card" data-dept="document">
+          <div class="dept-icon">📄</div>
+          <div class="dept-meta">
+            <div class="dept-name">Document Control</div>
+            <div class="dept-desc">Document & Procedure</div>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+
+        <div class="dept-card" data-dept="general">
+          <div class="dept-icon">📚</div>
+          <div class="dept-meta">
+            <div class="dept-name">General</div>
+            <div class="dept-desc">Company Knowledge</div>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">
+        <h2>⭐ Knowledge</h2>
+        <small id="resultCount"></small>
+      </div>
+
+      <div class="filter-bar">
+        <span class="filter-label">Knowledge Type</span>
+        <button class="chip active" data-type="all">All</button>
+        <button class="chip" data-type="howto">How-to Guide</button>
+        <button class="chip" data-type="tips">Tips & Tricks</button>
+        <button class="chip" data-type="sop">SOP</button>
+        <button class="chip" data-type="faq">FAQ</button>
+        <button class="chip" data-type="policy">Policy</button>
+      </div>
+
+      <div id="knowledgeGrid" class="knowledge-grid">
+
+        <article class="knowledge-card"
+          data-dept="ict"
+          data-type="tips"
+          data-search="microsoft teams mute notification meeting tips trick ict">
+          <div class="thumb">
+            <span class="badge">ICT</span>
+            <span class="thumb-icon">🔕</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Mute Notification in Teams</h3>
+            <p class="knowledge-desc">วิธีปิดเสียงแจ้งเตือน Microsoft Teams ระหว่างการประชุม เพื่อไม่ให้รบกวนการนำเสนอ</p>
+            <div class="knowledge-footer">
+              <span class="type-label">💡 Tips & Tricks</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="ict"
+          data-type="howto"
+          data-search="mfa microsoft authenticator setup ict security how to">
+          <div class="thumb">
+            <span class="badge">ICT</span>
+            <span class="thumb-icon">🔐</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Setup Microsoft Authenticator</h3>
+            <p class="knowledge-desc">ขั้นตอนเปิดใช้งาน MFA และลงทะเบียน Microsoft Authenticator สำหรับบัญชีบริษัท</p>
+            <div class="knowledge-footer">
+              <span class="type-label">📘 How-to Guide</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="ict"
+          data-type="tips"
+          data-search="outlook auto reply automatic replies email tips ict">
+          <div class="thumb">
+            <span class="badge">ICT</span>
+            <span class="thumb-icon">✉️</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Outlook Auto Reply</h3>
+            <p class="knowledge-desc">ตั้งค่า Automatic Replies สำหรับช่วงลางานหรืออยู่นอกสำนักงาน พร้อมข้อความตัวอย่าง</p>
+            <div class="knowledge-footer">
+              <span class="type-label">💡 Tips & Tricks</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="ict"
+          data-type="howto"
+          data-search="linkus login call transfer extension how to ict">
+          <div class="thumb">
+            <span class="badge">ICT</span>
+            <span class="thumb-icon">📞</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">How to Use Linkus</h3>
+            <p class="knowledge-desc">วิธี Login, รับสาย, โอนสาย และใช้งาน Extension ผ่าน Linkus บนมือถือและคอมพิวเตอร์</p>
+            <div class="knowledge-footer">
+              <span class="type-label">📘 How-to Guide</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="ict"
+          data-type="faq"
+          data-search="wifi password connect office network faq ict">
+          <div class="thumb">
+            <span class="badge">ICT</span>
+            <span class="thumb-icon">📶</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Office Wi-Fi FAQ</h3>
+            <p class="knowledge-desc">คำถามที่พบบ่อยเกี่ยวกับการเชื่อมต่อ Wi-Fi บริษัท, Password และปัญหาเชื่อมต่อไม่ได้</p>
+            <div class="knowledge-footer">
+              <span class="type-label">❓ FAQ</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="hrd"
+          data-type="howto"
+          data-search="leave request annual leave hrd employee how to">
+          <div class="thumb">
+            <span class="badge hrd">HRD</span>
+            <span class="thumb-icon">📅</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Leave Request</h3>
+            <p class="knowledge-desc">วิธีส่งคำขอลาประจำปี ตรวจสอบวันลาคงเหลือ และติดตามสถานะการอนุมัติ</p>
+            <div class="knowledge-footer">
+              <span class="type-label">📘 How-to Guide</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="hrd"
+          data-type="policy"
+          data-search="working hours attendance policy hrd employee">
+          <div class="thumb">
+            <span class="badge hrd">HRD</span>
+            <span class="thumb-icon">⏰</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Working Hours Policy</h3>
+            <p class="knowledge-desc">แนวทางเวลาทำงาน การลงเวลา การมาสาย และหลักเกณฑ์ที่พนักงานควรทราบ</p>
+            <div class="knowledge-footer">
+              <span class="type-label">📜 Policy</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="accounting"
+          data-type="howto"
+          data-search="expense claim accounting finance reimbursement document">
+          <div class="thumb">
+            <span class="badge acc">Accounting</span>
+            <span class="thumb-icon">💳</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Expense Claim</h3>
+            <p class="knowledge-desc">ขั้นตอนการเบิกค่าใช้จ่าย การแนบเอกสาร และข้อควรตรวจสอบก่อนส่งอนุมัติ</p>
+            <div class="knowledge-footer">
+              <span class="type-label">📘 How-to Guide</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="accounting"
+          data-type="faq"
+          data-search="invoice tax invoice billing faq accounting">
+          <div class="thumb">
+            <span class="badge acc">Accounting</span>
+            <span class="thumb-icon">🧾</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Invoice & Tax Invoice FAQ</h3>
+            <p class="knowledge-desc">คำถามที่พบบ่อยเรื่อง Invoice, Tax Invoice, เอกสารวางบิล และข้อมูลที่ต้องตรวจสอบ</p>
+            <div class="knowledge-footer">
+              <span class="type-label">❓ FAQ</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="operations"
+          data-type="sop"
+          data-search="operation daily process sop workflow operations">
+          <div class="thumb">
+            <span class="badge ops">Operations</span>
+            <span class="thumb-icon">⚙️</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Daily Operation Process</h3>
+            <p class="knowledge-desc">ขั้นตอนการทำงานประจำวันและ Workflow หลักสำหรับทีม Operations</p>
+            <div class="knowledge-footer">
+              <span class="type-label">📑 SOP</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="operations"
+          data-type="howto"
+          data-search="e-service document download open gate tracking operations">
+          <div class="thumb">
+            <span class="badge ops">Operations</span>
+            <span class="thumb-icon">🚢</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Using e-Service</h3>
+            <p class="knowledge-desc">วิธีใช้งาน e-Service สำหรับ Document Download, Open Gate และ Cargo Tracking</p>
+            <div class="knowledge-footer">
+              <span class="type-label">📘 How-to Guide</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="document"
+          data-type="policy"
+          data-search="document control revision version policy procedure document">
+          <div class="thumb">
+            <span class="badge doc">Document</span>
+            <span class="thumb-icon">🗂️</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Document Revision Control</h3>
+            <p class="knowledge-desc">แนวทางควบคุม Version, Revision, การอนุมัติ และการจัดเก็บเอกสารบริษัท</p>
+            <div class="knowledge-footer">
+              <span class="type-label">📜 Policy</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="document"
+          data-type="sop"
+          data-search="document naming file naming sop document control">
+          <div class="thumb">
+            <span class="badge doc">Document</span>
+            <span class="thumb-icon">📝</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">File Naming Standard</h3>
+            <p class="knowledge-desc">มาตรฐานการตั้งชื่อไฟล์และโฟลเดอร์ เพื่อให้ค้นหาและควบคุมเอกสารได้ง่าย</p>
+            <div class="knowledge-footer">
+              <span class="type-label">📑 SOP</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="general"
+          data-type="faq"
+          data-search="meeting room booking faq general calendar">
+          <div class="thumb">
+            <span class="badge gen">General</span>
+            <span class="thumb-icon">🏢</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Meeting Room Booking FAQ</h3>
+            <p class="knowledge-desc">คำถามที่พบบ่อยเกี่ยวกับการจองห้องประชุม การแก้ไข และการยกเลิกรายการจอง</p>
+            <div class="knowledge-footer">
+              <span class="type-label">❓ FAQ</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="knowledge-card"
+          data-dept="general"
+          data-type="tips"
+          data-search="powerpoint presentation notes tips general office">
+          <div class="thumb">
+            <span class="badge gen">General</span>
+            <span class="thumb-icon">📽️</span>
+          </div>
+          <div class="knowledge-body">
+            <h3 class="knowledge-title">Present with Speaker Notes</h3>
+            <p class="knowledge-desc">เทคนิค PowerPoint สำหรับเปิด Presenter View และดู Speaker Notes ระหว่างนำเสนอ</p>
+            <div class="knowledge-footer">
+              <span class="type-label">💡 Tips & Tricks</span>
+              <button class="bookmark" title="Save">☆</button>
+            </div>
+          </div>
+        </article>
+
+
+      </div>
+
+      <div id="emptyState" class="empty">
+        ไม่พบ Knowledge ที่ตรงกับเงื่อนไขที่เลือก
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    let selectedDepartment = "all";
+    let selectedType = "all";
+
+    const cards = [...document.querySelectorAll(".knowledge-card")];
+    const deptCards = [...document.querySelectorAll(".dept-card")];
+    const typeChips = [...document.querySelectorAll(".chip")];
+    const emptyState = document.getElementById("emptyState");
+    const resultCount = document.getElementById("resultCount");
+
+    function applyFilters(){
+      let visible = 0;
+
+      cards.forEach(card => {
+        const dept = card.dataset.dept;
+        const type = card.dataset.type;
+        const departmentMatch =
+          selectedDepartment === "all" || dept === selectedDepartment;
+
+        const typeMatch =
+          selectedType === "all" || type === selectedType;
+
+        const show = departmentMatch && typeMatch;
+
+        card.style.display = show ? "flex" : "none";
+        if(show) visible++;
+      });
+
+      resultCount.textContent = visible + " items";
+      emptyState.style.display = visible === 0 ? "block" : "none";
+    }
+
+    deptCards.forEach(card => {
+      card.addEventListener("click", () => {
+        deptCards.forEach(c => c.classList.remove("active"));
+        card.classList.add("active");
+        selectedDepartment = card.dataset.dept;
+        applyFilters();
+      });
+    });
+
+    typeChips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        typeChips.forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        selectedType = chip.dataset.type;
+        applyFilters();
+      });
+    });
+
+    document.querySelectorAll(".bookmark").forEach(button => {
+      button.addEventListener("click", () => {
+        button.classList.toggle("saved");
+        button.textContent = button.classList.contains("saved") ? "★" : "☆";
+      });
+    });
+
+    applyFilters();
+  </script>
+</body>
+</html>
