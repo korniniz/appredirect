@@ -3,218 +3,302 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Knowledge Management Demo</title>
+<title>Knowledge Management Demo - Progressive Workflow</title>
 <style>
 :root{
   --bg:#ffffff;
   --text:#1f1f1f;
   --muted:#666;
-  --line:#e6e6e6;
-  --soft:#f7f7f7;
+  --line:#e5e7eb;
   --accent:#0f6cbd;
-  --accent2:#0f8b8d;
-  --shadow:0 4px 14px rgba(0,0,0,.08);
+  --accent-soft:#eaf4fb;
+  --accent-green:#0f8b8d;
+  --soft:#f7f8fa;
+  --shadow:0 5px 18px rgba(0,0,0,.08);
   --radius:18px;
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
   margin:0;
-  font-family:Segoe UI, Arial, sans-serif;
+  font-family:Segoe UI,Arial,sans-serif;
   background:var(--bg);
   color:var(--text);
 }
+button,input{font:inherit}
 .page{
-  max-width:1500px;
-  margin:auto;
-  padding:34px 40px 56px;
+  max-width:1480px;
+  margin:0 auto;
+  padding:38px 42px 60px;
 }
 .hero h1{
   margin:0;
   font-size:42px;
-  line-height:1.1;
-  font-weight:700;
+  line-height:1.08;
 }
 .hero p{
-  margin:10px 0 26px;
+  margin:10px 0 28px;
   color:var(--muted);
   font-size:18px;
 }
+.progress-note{
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+  margin-bottom:18px;
+  color:#6b7280;
+  font-size:14px;
+}
+.progress-note b{color:#374151}
+
 .top-grid{
   display:grid;
   grid-template-columns:repeat(3,1fr);
   gap:22px;
 }
-.knowledge-type{
-  border:1px solid #ddd;
-  border-radius:20px;
+.big-card{
+  position:relative;
   overflow:hidden;
+  border:1px solid #dfe3e8;
   background:#fff;
+  border-radius:20px;
   box-shadow:var(--shadow);
   cursor:pointer;
-  transition:.18s ease;
-  position:relative;
+  text-align:left;
+  padding:0;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
 }
-.knowledge-type:hover{
-  transform:translateY(-2px);
-  box-shadow:0 7px 20px rgba(0,0,0,.11);
+.big-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 10px 24px rgba(0,0,0,.11);
 }
-.knowledge-type.active{
-  outline:3px solid rgba(15,108,189,.18);
-  border-color:var(--accent);
+.big-card:focus-visible,
+.option-card:focus-visible,
+.topic-btn:focus-visible,
+.reset-btn:focus-visible,
+.content-btn:focus-visible{
+  outline:3px solid rgba(15,108,189,.28);
+  outline-offset:2px;
 }
-.card-art{
-  height:128px;
+.big-card.active{
+  border:2px solid var(--accent);
+  box-shadow:0 7px 22px rgba(15,108,189,.14);
+}
+.big-art{
+  height:150px;
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:64px;
+  font-size:70px;
 }
-.art-tip{background:linear-gradient(135deg,#fff7da,#f5fbff)}
-.art-how{background:linear-gradient(135deg,#eef6ff,#e5ebff)}
-.art-general{background:linear-gradient(135deg,#f6efff,#eff7ff)}
-.card-body{padding:18px 20px 20px}
-.card-body h3{margin:0 0 7px;font-size:23px}
-.card-body p{margin:0;color:#666;font-size:15px}
-.check{
+.tip-art{background:linear-gradient(135deg,#fff8df,#f4fbff)}
+.how-art{background:linear-gradient(135deg,#edf6ff,#ecefff)}
+.general-art{background:linear-gradient(135deg,#f7f0ff,#f1f7ff)}
+.big-copy{padding:20px 22px 22px}
+.big-copy h2{font-size:25px;margin:0 0 8px}
+.big-copy p{margin:0;color:#666;line-height:1.45}
+.tick{
   position:absolute;
-  top:12px;
-  right:12px;
-  width:34px;height:34px;
+  right:14px;top:14px;
+  width:36px;height:36px;
   border-radius:50%;
-  background:var(--accent2);
-  color:white;
   display:none;
-  align-items:center;
-  justify-content:center;
-  font-weight:700;
+  place-items:center;
+  color:#fff;
+  background:var(--accent-green);
+  font-weight:800;
 }
-.knowledge-type.active .check{display:flex}
-.controls{
-  margin-top:32px;
-  border-top:1px solid #eee;
+.big-card.active .tick{display:grid}
+
+.flow-section{
+  margin-top:28px;
   padding-top:24px;
+  border-top:1px solid #ececec;
 }
-.section-title-row{
+.hidden{display:none!important}
+.step-head{
   display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:20px;
-}
-.section-title{
-  font-size:28px;
-  font-weight:650;
-}
-.selection-summary{
-  color:#666;
-  font-size:14px;
-}
-.filter-block{margin-top:20px}
-.filter-label{
-  font-size:14px;
-  font-weight:600;
-  color:#555;
-  margin-bottom:10px;
-}
-.chips{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-}
-.chip{
-  border:1px solid #d6d6d6;
-  background:white;
-  padding:9px 14px;
-  border-radius:999px;
-  cursor:pointer;
-  transition:.15s ease;
-  font-size:14px;
-}
-.chip:hover{background:#f5f5f5}
-.chip.active{
-  background:#eaf4fb;
-  color:#0b5cab;
-  border-color:#0f6cbd;
-  font-weight:600;
-}
-.toolbar{
-  display:flex;
-  align-items:center;
+  align-items:flex-end;
   justify-content:space-between;
   gap:18px;
-  margin:24px 0 14px;
+  margin-bottom:16px;
 }
-.result-count{font-size:14px;color:#666}
+.step-kicker{
+  color:var(--accent);
+  font-size:13px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin-bottom:5px;
+}
+.step-head h3{
+  margin:0;
+  font-size:27px;
+}
+.step-head p{
+  margin:6px 0 0;
+  color:#666;
+}
+.reset-btn{
+  border:1px solid #d4d7dc;
+  background:#fff;
+  border-radius:10px;
+  padding:9px 13px;
+  cursor:pointer;
+  color:#4b5563;
+}
+.reset-btn:hover{background:#f7f7f7}
+
+.department-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+.option-card{
+  border:1px solid #dfe3e8;
+  background:#fff;
+  border-radius:16px;
+  min-height:116px;
+  padding:18px;
+  cursor:pointer;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  transition:.15s ease;
+}
+.option-card:hover{border-color:#9dbfde;background:#fbfdff}
+.option-card.active{border:2px solid var(--accent);background:#f8fcff}
+.option-icon{
+  width:55px;height:55px;
+  flex:0 0 55px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:#f1f4f7;
+  font-size:28px;
+}
+.option-card strong{
+  display:block;
+  font-size:18px;
+  margin-bottom:4px;
+}
+.option-card span{
+  color:#6b7280;
+  font-size:14px;
+  line-height:1.35;
+}
+
+.topic-grid{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.topic-btn{
+  min-height:50px;
+  padding:0 18px;
+  border:1px solid #d6dbe0;
+  border-radius:14px;
+  background:#fff;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  font-weight:600;
+}
+.topic-btn:hover{background:#f7fafc;border-color:#a8bfd5}
+.topic-btn.active{
+  color:#0b5cab;
+  background:var(--accent-soft);
+  border:2px solid var(--accent);
+}
+
+.selection-bar{
+  margin:28px 0 14px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  color:#6b7280;
+  font-size:14px;
+}
+.selection-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#f3f4f6;
+  border-radius:999px;
+  padding:7px 10px;
+  color:#374151;
+}
+.arrow{color:#a0a5ad}
+
+.content-toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  margin-bottom:14px;
+}
+.content-count{color:#6b7280;font-size:14px}
 .search{
-  width:min(420px,100%);
+  width:min(390px,100%);
   position:relative;
 }
 .search input{
   width:100%;
-  padding:12px 16px 12px 42px;
-  border:1px solid #d8d8d8;
+  border:1px solid #d7dbe0;
   border-radius:12px;
+  padding:12px 14px 12px 40px;
   outline:none;
-  font-size:15px;
 }
 .search input:focus{
-  border-color:#0f6cbd;
-  box-shadow:0 0 0 3px rgba(15,108,189,.1);
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(15,108,189,.10);
 }
-.search span{
+.search-icon{
   position:absolute;
   left:14px;
   top:10px;
-  font-size:18px;
   color:#777;
 }
-.list{
+.content-list{
   display:flex;
   flex-direction:column;
   gap:12px;
 }
-.article{
+.content-card{
   display:grid;
-  grid-template-columns:210px 1fr auto;
-  gap:22px;
+  grid-template-columns:180px minmax(0,1fr) auto;
   align-items:center;
-  min-height:150px;
-  padding:12px 18px 12px 12px;
-  border:1px solid #e3e3e3;
-  border-radius:18px;
+  gap:20px;
+  border:1px solid #e1e4e8;
+  border-radius:17px;
+  padding:12px 16px 12px 12px;
   background:#fff;
   box-shadow:0 2px 8px rgba(0,0,0,.045);
 }
-.thumb{
-  height:124px;
-  border-radius:14px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:54px;
+.content-thumb{
+  height:118px;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  font-size:52px;
+  background:linear-gradient(135deg,#eef5ff,#fafcff);
 }
-.thumb.teams{background:linear-gradient(135deg,#eeeaff,#faf7ff)}
-.thumb.outlook{background:linear-gradient(135deg,#e8f3ff,#f7fbff)}
-.thumb.powerpoint{background:linear-gradient(135deg,#fff0eb,#fff9f5)}
-.thumb.excel{background:linear-gradient(135deg,#e9f8f0,#f7fffa)}
-.thumb.linkus{background:linear-gradient(135deg,#e8fbf5,#f4fffb)}
-.thumb.hr{background:linear-gradient(135deg,#fff5e8,#fffaf4)}
-.thumb.admin{background:linear-gradient(135deg,#f0f3ff,#fafbff)}
-.thumb.security{background:linear-gradient(135deg,#f3edff,#faf8ff)}
-.tag{
+.content-tag{
   display:inline-flex;
-  align-items:center;
-  gap:6px;
-  background:#f2f2f2;
   border-radius:999px;
+  background:#f2f4f7;
   padding:5px 9px;
   font-size:12px;
   margin-bottom:7px;
 }
-.article h3{
+.content-card h4{
   margin:0;
   font-size:20px;
 }
-.article p{
+.content-card p{
   margin:7px 0 10px;
   color:#555;
   line-height:1.45;
@@ -222,270 +306,280 @@ body{
 .meta{
   display:flex;
   flex-wrap:wrap;
-  gap:14px;
-  color:#707070;
+  gap:13px;
+  color:#70757b;
   font-size:13px;
 }
-.action{
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-.action button{
+.content-btn{
   min-width:112px;
-  padding:10px 16px;
-  border-radius:10px;
-  border:1px solid #0f8b8d;
+  border:1px solid var(--accent-green);
+  color:#096c6d;
   background:#fff;
-  color:#096a6c;
-  font-weight:600;
+  border-radius:10px;
+  padding:10px 15px;
   cursor:pointer;
+  font-weight:700;
 }
-.action button:hover{background:#eefafa}
-.chev{font-size:26px;color:#555}
+.content-btn:hover{background:#eefafa}
 .empty{
-  border:1px dashed #ccc;
-  border-radius:16px;
-  padding:40px;
-  text-align:center;
-  color:#666;
+  border:1px dashed #cfd4da;
   background:#fafafa;
-}
-.footer-note{
-  margin-top:28px;
-  color:#888;
-  font-size:12px;
+  color:#666;
+  border-radius:15px;
+  padding:36px;
   text-align:center;
 }
-@media(max-width:1000px){
-  .top-grid{grid-template-columns:1fr}
-  .article{grid-template-columns:150px 1fr}
-  .action{grid-column:2}
+@media(max-width:950px){
+  .top-grid,.department-grid{grid-template-columns:1fr}
+  .content-card{grid-template-columns:150px 1fr}
+  .content-btn{grid-column:2;justify-self:start}
 }
-@media(max-width:700px){
-  .page{padding:24px 16px 40px}
+@media(max-width:650px){
+  .page{padding:25px 16px 45px}
   .hero h1{font-size:32px}
-  .section-title-row,.toolbar{align-items:flex-start;flex-direction:column}
+  .step-head,.content-toolbar{align-items:flex-start;flex-direction:column}
   .search{width:100%}
-  .article{grid-template-columns:1fr}
-  .thumb{height:150px}
-  .action{grid-column:1;justify-content:flex-end}
+  .content-card{grid-template-columns:1fr}
+  .content-thumb{height:145px}
+  .content-btn{grid-column:1}
 }
 </style>
 </head>
 <body>
 <div class="page">
-  <section class="hero">
+  <header class="hero">
     <h1>Knowledge Management</h1>
-    <p>Find tips, guides, and general knowledge in one place.</p>
+    <p>Choose what you need. The page will guide you step by step.</p>
+    <div class="progress-note"><b>Simple flow:</b> Knowledge Type → Department → Application / Topic → Content</div>
 
-    <div class="top-grid" id="typeCards">
-      <div class="knowledge-type active" data-type="Tips & Tricks">
-        <div class="check">✓</div>
-        <div class="card-art art-tip">💡</div>
-        <div class="card-body">
-          <h3>Tips & Tricks</h3>
-          <p>Quick ideas, shortcuts, and smart ways to work better every day.</p>
+    <!-- STEP 1: ONLY THIS IS VISIBLE ON FIRST LOAD -->
+    <div class="top-grid" id="typeGrid">
+      <button class="big-card" type="button" data-type="Tips & Tricks">
+        <span class="tick">✓</span>
+        <div class="big-art tip-art">💡</div>
+        <div class="big-copy">
+          <h2>Tips & Tricks</h2>
+          <p>Quick ideas, shortcuts, and useful features that help users work smarter.</p>
         </div>
-      </div>
+      </button>
 
-      <div class="knowledge-type" data-type="How-to Guide">
-        <div class="check">✓</div>
-        <div class="card-art art-how">📘</div>
-        <div class="card-body">
-          <h3>How-to Guide</h3>
-          <p>Step-by-step instructions to help users complete a task correctly.</p>
+      <button class="big-card" type="button" data-type="How-to Guide">
+        <span class="tick">✓</span>
+        <div class="big-art how-art">📘</div>
+        <div class="big-copy">
+          <h2>How-to Guide</h2>
+          <p>Step-by-step instructions for completing a task correctly.</p>
         </div>
-      </div>
+      </button>
 
-      <div class="knowledge-type" data-type="General Knowledge">
-        <div class="check">✓</div>
-        <div class="card-art art-general">📚</div>
-        <div class="card-body">
-          <h3>General Knowledge</h3>
+      <button class="big-card" type="button" data-type="General Knowledge">
+        <span class="tick">✓</span>
+        <div class="big-art general-art">📚</div>
+        <div class="big-copy">
+          <h2>General Knowledge</h2>
           <p>Policies, explanations, references, and information users should know.</p>
         </div>
-      </div>
+      </button>
     </div>
+  </header>
+
+  <!-- STEP 2 -->
+  <section class="flow-section hidden" id="departmentSection">
+    <div class="step-head">
+      <div>
+        <div class="step-kicker">Step 2</div>
+        <h3>Select Department</h3>
+        <p>Which department's knowledge do you want to browse?</p>
+      </div>
+      <button class="reset-btn" type="button" id="resetBtn">Start over</button>
+    </div>
+    <div class="department-grid" id="departmentGrid"></div>
   </section>
 
-  <section class="controls">
-    <div class="section-title-row">
-      <div class="section-title">Knowledge for you</div>
-      <div class="selection-summary" id="summary"></div>
+  <!-- STEP 3 -->
+  <section class="flow-section hidden" id="topicSection">
+    <div class="step-head">
+      <div>
+        <div class="step-kicker">Step 3</div>
+        <h3>Select Application / Topic</h3>
+        <p id="topicHelp">Choose the application or topic you are looking for.</p>
+      </div>
+    </div>
+    <div class="topic-grid" id="topicGrid"></div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="flow-section hidden" id="contentSection">
+    <div class="step-head">
+      <div>
+        <div class="step-kicker">Step 4</div>
+        <h3>Knowledge Content</h3>
+        <p>Select the article you want to open.</p>
+      </div>
     </div>
 
-    <div class="filter-block">
-      <div class="filter-label">Department</div>
-      <div class="chips" id="departmentChips"></div>
-    </div>
+    <div class="selection-bar" id="selectionBar"></div>
 
-    <div class="filter-block">
-      <div class="filter-label">Application / Topic</div>
-      <div class="chips" id="topicChips"></div>
-    </div>
-
-    <div class="toolbar">
-      <div class="result-count" id="resultCount"></div>
+    <div class="content-toolbar">
+      <div class="content-count" id="contentCount"></div>
       <div class="search">
-        <span>⌕</span>
-        <input id="searchBox" type="text" placeholder="Search knowledge..." />
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchBox" placeholder="Search selected content..." />
       </div>
     </div>
 
-    <div class="list" id="articleList"></div>
+    <div class="content-list" id="contentList"></div>
   </section>
-
-  <div class="footer-note">
-    Demo concept for SharePoint Knowledge Management • Interactive front-end prototype
-  </div>
 </div>
 
 <script>
 const data = [
-  {type:"Tips & Tricks", dept:"ICT", topic:"Microsoft Teams", icon:"💬", cls:"teams",
-   title:"Mute Microsoft Teams Notifications",
-   desc:"Reduce interruptions by muting chat and channel notifications during meetings or focus time.",
-   time:"3 min read", owner:"ICT Support"},
-  {type:"Tips & Tricks", dept:"ICT", topic:"Microsoft Teams", icon:"📌", cls:"teams",
-   title:"Pin Important Chats in Teams",
-   desc:"Keep important conversations at the top of your chat list for quicker access.",
-   time:"2 min read", owner:"ICT Support"},
-  {type:"Tips & Tricks", dept:"ICT", topic:"Microsoft Outlook", icon:"✉️", cls:"outlook",
-   title:"Schedule an Email to Send Later",
-   desc:"Write your message now and choose the exact time Outlook should send it.",
-   time:"2 min read", owner:"ICT Support"},
-  {type:"Tips & Tricks", dept:"ICT", topic:"PowerPoint", icon:"📊", cls:"powerpoint",
-   title:"Present with Speaker Notes",
-   desc:"Use Presenter View to see your notes while the audience sees only the slides.",
-   time:"3 min read", owner:"ICT Support"},
-  {type:"Tips & Tricks", dept:"ICT", topic:"Excel", icon:"📈", cls:"excel",
-   title:"Format Data Faster with Tables",
-   desc:"Turn a data range into a formatted Excel table for easier filtering and analysis.",
-   time:"3 min read", owner:"ICT Support"},
-  {type:"Tips & Tricks", dept:"ICT", topic:"Linkus", icon:"☎️", cls:"linkus",
-   title:"Use Linkus Presence Status",
-   desc:"Set your presence correctly so colleagues know when you are available or busy.",
-   time:"2 min read", owner:"ICT Support"},
+  {type:"Tips & Tricks",dept:"ICT",topic:"Microsoft Teams",icon:"💬",title:"Mute Microsoft Teams Notifications",desc:"Reduce interruptions by muting chat and channel notifications during meetings or focus time.",time:"3 min read",owner:"ICT Support"},
+  {type:"Tips & Tricks",dept:"ICT",topic:"Microsoft Teams",icon:"📌",title:"Pin Important Chats in Teams",desc:"Keep important conversations at the top of the chat list for quicker access.",time:"2 min read",owner:"ICT Support"},
+  {type:"Tips & Tricks",dept:"ICT",topic:"Microsoft Outlook",icon:"✉️",title:"Schedule an Email to Send Later",desc:"Write your email now and choose when Outlook should send it.",time:"2 min read",owner:"ICT Support"},
+  {type:"Tips & Tricks",dept:"ICT",topic:"PowerPoint",icon:"📊",title:"Present with Speaker Notes",desc:"Use Presenter View to see notes while the audience sees only the presentation.",time:"3 min read",owner:"ICT Support"},
+  {type:"Tips & Tricks",dept:"ICT",topic:"Excel",icon:"📈",title:"Format Data Faster with Tables",desc:"Turn a range into a formatted table for easier filtering and analysis.",time:"3 min read",owner:"ICT Support"},
+  {type:"Tips & Tricks",dept:"ICT",topic:"Linkus",icon:"☎️",title:"Use Linkus Presence Status",desc:"Set your presence so colleagues can quickly see whether you are available or busy.",time:"2 min read",owner:"ICT Support"},
+  {type:"Tips & Tricks",dept:"HR",topic:"Employee Tips",icon:"👥",title:"Prepare Your Leave Request Before Submission",desc:"Check dates, remaining balance, and supporting information before submitting leave.",time:"2 min read",owner:"HR Team"},
+  {type:"Tips & Tricks",dept:"Admin",topic:"Meeting Room",icon:"🏢",title:"Choose the Right Meeting Room",desc:"Match the room size and equipment to the number of participants before booking.",time:"2 min read",owner:"Admin Team"},
 
-  {type:"How-to Guide", dept:"ICT", topic:"Microsoft Outlook", icon:"📩", cls:"outlook",
-   title:"How to Set Automatic Reply in Outlook",
-   desc:"Step-by-step guide to configure automatic replies when you are away from work.",
-   time:"4 min read", owner:"ICT Support"},
-  {type:"How-to Guide", dept:"ICT", topic:"Microsoft Teams", icon:"🎥", cls:"teams",
-   title:"How to Create a Teams Meeting",
-   desc:"Create a meeting, invite participants, and configure the meeting options.",
-   time:"5 min read", owner:"ICT Support"},
-  {type:"How-to Guide", dept:"ICT", topic:"Linkus", icon:"💻", cls:"linkus",
-   title:"How to Use Linkus on Laptop",
-   desc:"Install, sign in, and use Linkus for calls, contacts, and company communication.",
-   time:"5 min read", owner:"ICT Support"},
-  {type:"How-to Guide", dept:"HR", topic:"Leave", icon:"🗓️", cls:"hr",
-   title:"How to Request Annual Leave",
-   desc:"Follow the standard steps to submit, review, and track your annual leave request.",
-   time:"4 min read", owner:"HR Team"},
-  {type:"How-to Guide", dept:"Admin", topic:"Meeting Room", icon:"🏢", cls:"admin",
-   title:"How to Book a Meeting Room",
-   desc:"Choose an available room, select the time, and complete your booking correctly.",
-   time:"3 min read", owner:"Admin Team"},
+  {type:"How-to Guide",dept:"ICT",topic:"Microsoft Outlook",icon:"📩",title:"How to Set Automatic Reply in Outlook",desc:"Configure automatic replies when you are on leave or unavailable.",time:"4 min read",owner:"ICT Support"},
+  {type:"How-to Guide",dept:"ICT",topic:"Microsoft Teams",icon:"🎥",title:"How to Create a Teams Meeting",desc:"Create a meeting, invite participants, and configure meeting options.",time:"5 min read",owner:"ICT Support"},
+  {type:"How-to Guide",dept:"ICT",topic:"Linkus",icon:"💻",title:"How to Use Linkus on Laptop",desc:"Install, sign in, and use Linkus for calls, contacts, and communication.",time:"5 min read",owner:"ICT Support"},
+  {type:"How-to Guide",dept:"HR",topic:"Leave",icon:"🗓️",title:"How to Request Annual Leave",desc:"Follow the standard process to submit and track an annual leave request.",time:"4 min read",owner:"HR Team"},
+  {type:"How-to Guide",dept:"Admin",topic:"Meeting Room",icon:"📅",title:"How to Book a Meeting Room",desc:"Choose an available room, select a time, and complete the booking.",time:"3 min read",owner:"Admin Team"},
+  {type:"How-to Guide",dept:"Admin",topic:"Travel",icon:"✈️",title:"How to Submit a Business Travel Request",desc:"Prepare and submit the required business travel information for approval.",time:"5 min read",owner:"Admin Team"},
 
-  {type:"General Knowledge", dept:"ICT", topic:"Security", icon:"🛡️", cls:"security",
-   title:"What is Multi-Factor Authentication?",
-   desc:"Understand why MFA is required and how it protects company accounts.",
-   time:"4 min read", owner:"ICT Security"},
-  {type:"General Knowledge", dept:"HR", topic:"Leave", icon:"📄", cls:"hr",
-   title:"Company Leave Policy",
-   desc:"Overview of leave types, eligibility, approval rules, and employee responsibilities.",
-   time:"6 min read", owner:"HR Team"},
-  {type:"General Knowledge", dept:"Admin", topic:"Meeting Room", icon:"📋", cls:"admin",
-   title:"Meeting Room Usage Guidelines",
-   desc:"Important rules for room booking, equipment usage, cleanliness, and cancellation.",
-   time:"4 min read", owner:"Admin Team"},
-  {type:"General Knowledge", dept:"Admin", topic:"Office", icon:"🏬", cls:"admin",
-   title:"Office Facilities Information",
-   desc:"Reference information about office facilities, shared spaces, and support contacts.",
-   time:"5 min read", owner:"Admin Team"}
+  {type:"General Knowledge",dept:"ICT",topic:"Security",icon:"🛡️",title:"What is Multi-Factor Authentication?",desc:"Understand why MFA is required and how it protects company accounts.",time:"4 min read",owner:"ICT Security"},
+  {type:"General Knowledge",dept:"ICT",topic:"Microsoft 365",icon:"☁️",title:"Microsoft 365 Services Overview",desc:"Learn which Microsoft 365 services are available and what each one is used for.",time:"5 min read",owner:"ICT Support"},
+  {type:"General Knowledge",dept:"HR",topic:"Leave",icon:"📄",title:"Company Leave Policy",desc:"Overview of leave types, eligibility, approval rules, and employee responsibilities.",time:"6 min read",owner:"HR Team"},
+  {type:"General Knowledge",dept:"HR",topic:"Benefits",icon:"🎁",title:"Employee Benefits Overview",desc:"Reference information about the company's standard employee benefits.",time:"5 min read",owner:"HR Team"},
+  {type:"General Knowledge",dept:"Admin",topic:"Meeting Room",icon:"📋",title:"Meeting Room Usage Guidelines",desc:"Rules for booking, equipment usage, cleanliness, and cancellation.",time:"4 min read",owner:"Admin Team"},
+  {type:"General Knowledge",dept:"Admin",topic:"Office",icon:"🏬",title:"Office Facilities Information",desc:"Reference information about shared facilities, spaces, and support contacts.",time:"5 min read",owner:"Admin Team"}
 ];
 
-let state = {
-  type:"Tips & Tricks",
-  dept:"All",
-  topic:"All",
-  search:""
+const departmentMeta = {
+  ICT:{icon:"💻",desc:"Technology, Microsoft 365, applications and security"},
+  HR:{icon:"👥",desc:"People, leave, benefits and employee information"},
+  Admin:{icon:"🏢",desc:"Office, meeting rooms, travel and facilities"}
 };
 
-const departmentChips = document.getElementById("departmentChips");
-const topicChips = document.getElementById("topicChips");
-const articleList = document.getElementById("articleList");
-const resultCount = document.getElementById("resultCount");
-const summary = document.getElementById("summary");
-const searchBox = document.getElementById("searchBox");
+let state = {type:null,dept:null,topic:null,search:""};
 
-function unique(arr){ return [...new Set(arr)]; }
+const typeCards = [...document.querySelectorAll(".big-card")];
+const departmentSection = document.getElementById("departmentSection");
+const topicSection = document.getElementById("topicSection");
+const contentSection = document.getElementById("contentSection");
+const departmentGrid = document.getElementById("departmentGrid");
+const topicGrid = document.getElementById("topicGrid");
+const contentList = document.getElementById("contentList");
+const contentCount = document.getElementById("contentCount");
+const topicHelp = document.getElementById("topicHelp");
+const selectionBar = document.getElementById("selectionBar");
+const searchBox = document.getElementById("searchBox");
+const resetBtn = document.getElementById("resetBtn");
+
+function uniq(items){return [...new Set(items)]}
+
+function hide(el){el.classList.add("hidden")}
+function show(el){el.classList.remove("hidden")}
+
+function scrollToSection(el){
+  setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),60);
+}
+
+function selectType(type,card){
+  state={type,dept:null,topic:null,search:""};
+  searchBox.value="";
+  typeCards.forEach(c=>c.classList.toggle("active",c===card));
+
+  renderDepartments();
+  show(departmentSection);
+  hide(topicSection);
+  hide(contentSection);
+  scrollToSection(departmentSection);
+}
 
 function renderDepartments(){
-  const deps = ["All", ...unique(data.filter(x=>x.type===state.type).map(x=>x.dept))];
-  if(!deps.includes(state.dept)) state.dept="All";
-  departmentChips.innerHTML = deps.map(d =>
-    `<button class="chip ${state.dept===d?'active':''}" data-dept="${d}">${d}</button>`
-  ).join("");
-  departmentChips.querySelectorAll(".chip").forEach(btn=>{
-    btn.onclick=()=>{
+  const departments = uniq(data.filter(x=>x.type===state.type).map(x=>x.dept));
+  departmentGrid.innerHTML = departments.map(dept=>{
+    const meta=departmentMeta[dept]||{icon:"📁",desc:"Department knowledge"};
+    return `
+      <button type="button" class="option-card" data-dept="${dept}">
+        <div class="option-icon">${meta.icon}</div>
+        <div>
+          <strong>${dept}</strong>
+          <span>${meta.desc}</span>
+        </div>
+      </button>`;
+  }).join("");
+
+  departmentGrid.querySelectorAll(".option-card").forEach(btn=>{
+    btn.addEventListener("click",()=>{
       state.dept=btn.dataset.dept;
-      state.topic="All";
-      renderAll();
-    };
+      state.topic=null;
+      state.search="";
+      searchBox.value="";
+      departmentGrid.querySelectorAll(".option-card").forEach(b=>b.classList.toggle("active",b===btn));
+      renderTopics();
+      show(topicSection);
+      hide(contentSection);
+      scrollToSection(topicSection);
+    });
   });
 }
 
 function renderTopics(){
-  let filtered = data.filter(x=>x.type===state.type);
-  if(state.dept!=="All") filtered = filtered.filter(x=>x.dept===state.dept);
-  const topics = ["All", ...unique(filtered.map(x=>x.topic))];
-  if(!topics.includes(state.topic)) state.topic="All";
-  topicChips.innerHTML = topics.map(t =>
-    `<button class="chip ${state.topic===t?'active':''}" data-topic="${t}">${t}</button>`
+  const topics = uniq(data.filter(x=>x.type===state.type && x.dept===state.dept).map(x=>x.topic));
+  topicHelp.textContent=`Choose an application or topic from ${state.dept}.`;
+  topicGrid.innerHTML = topics.map(topic=>
+    `<button type="button" class="topic-btn" data-topic="${topic}">📌 ${topic}</button>`
   ).join("");
-  topicChips.querySelectorAll(".chip").forEach(btn=>{
-    btn.onclick=()=>{
+
+  topicGrid.querySelectorAll(".topic-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
       state.topic=btn.dataset.topic;
-      renderArticles();
-      renderSummary();
-    };
+      state.search="";
+      searchBox.value="";
+      topicGrid.querySelectorAll(".topic-btn").forEach(b=>b.classList.toggle("active",b===btn));
+      renderContent();
+      show(contentSection);
+      scrollToSection(contentSection);
+    });
   });
 }
 
-function renderSummary(){
-  let s = state.type;
-  if(state.dept!=="All") s += ` • ${state.dept}`;
-  if(state.topic!=="All") s += ` • ${state.topic}`;
-  summary.textContent = s;
+function renderSelection(){
+  selectionBar.innerHTML = `
+    <span class="selection-pill">1. ${state.type}</span>
+    <span class="arrow">›</span>
+    <span class="selection-pill">2. ${state.dept}</span>
+    <span class="arrow">›</span>
+    <span class="selection-pill">3. ${state.topic}</span>
+  `;
 }
 
-function renderArticles(){
-  let rows = data.filter(x=>x.type===state.type);
-  if(state.dept!=="All") rows = rows.filter(x=>x.dept===state.dept);
-  if(state.topic!=="All") rows = rows.filter(x=>x.topic===state.topic);
-  if(state.search.trim()){
-    const q=state.search.toLowerCase();
-    rows = rows.filter(x =>
-      (x.title+" "+x.desc+" "+x.topic+" "+x.dept).toLowerCase().includes(q)
-    );
+function renderContent(){
+  renderSelection();
+  let rows=data.filter(x=>x.type===state.type && x.dept===state.dept && x.topic===state.topic);
+  const q=state.search.trim().toLowerCase();
+  if(q){
+    rows=rows.filter(x=>(x.title+" "+x.desc+" "+x.owner).toLowerCase().includes(q));
   }
 
-  resultCount.textContent = `${rows.length} knowledge item${rows.length===1?"":"s"}`;
+  contentCount.textContent=`${rows.length} content item${rows.length===1?"":"s"} found`;
 
   if(!rows.length){
-    articleList.innerHTML = `<div class="empty">No matching knowledge found. Try another department, topic, or search term.</div>`;
+    contentList.innerHTML=`<div class="empty">No matching content. Try a different search.</div>`;
     return;
   }
 
-  articleList.innerHTML = rows.map(x=>`
-    <div class="article">
-      <div class="thumb ${x.cls}">${x.icon}</div>
+  contentList.innerHTML=rows.map(x=>`
+    <article class="content-card">
+      <div class="content-thumb">${x.icon}</div>
       <div>
-        <div class="tag">${x.dept} • ${x.topic}</div>
-        <h3>${x.title}</h3>
+        <div class="content-tag">${x.dept} • ${x.topic}</div>
+        <h4>${x.title}</h4>
         <p>${x.desc}</p>
         <div class="meta">
           <span>${x.type}</span>
@@ -493,43 +587,43 @@ function renderArticles(){
           <span>👥 ${x.owner}</span>
         </div>
       </div>
-      <div class="action">
-        <button onclick="openDemo('${x.title.replace(/'/g,"\\'")}')">View</button>
-        <div class="chev">›</div>
-      </div>
-    </div>
+      <button type="button" class="content-btn" data-title="${x.title.replace(/"/g,"&quot;")}">View Content</button>
+    </article>
   `).join("");
-}
 
-function openDemo(title){
-  alert("Demo action\\n\\nOpen knowledge article:\\n" + title + "\\n\\nIn SharePoint, this button can link to Stream, SharePoint pages, PDF guides, or another internal resource.");
-}
-
-function renderAll(){
-  renderDepartments();
-  renderTopics();
-  renderSummary();
-  renderArticles();
-}
-
-document.querySelectorAll(".knowledge-type").forEach(card=>{
-  card.addEventListener("click", ()=>{
-    document.querySelectorAll(".knowledge-type").forEach(c=>c.classList.remove("active"));
-    card.classList.add("active");
-    state.type=card.dataset.type;
-    state.dept="All";
-    state.topic="All";
-    renderAll();
-    document.querySelector(".controls").scrollIntoView({behavior:"smooth", block:"start"});
+  contentList.querySelectorAll(".content-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      alert(
+        "Demo action\n\nOpen content:\n"+btn.dataset.title+
+        "\n\nIn the final SharePoint version, this button can open a SharePoint page, Microsoft Stream video, PDF, form, or internal link."
+      );
+    });
   });
-});
+}
 
-searchBox.addEventListener("input", e=>{
-  state.search=e.target.value;
-  renderArticles();
-});
+function resetAll(){
+  state={type:null,dept:null,topic:null,search:""};
+  searchBox.value="";
+  typeCards.forEach(c=>c.classList.remove("active"));
+  hide(departmentSection);
+  hide(topicSection);
+  hide(contentSection);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 
-renderAll();
+typeCards.forEach(card=>{
+  card.addEventListener("click",()=>selectType(card.dataset.type,card));
+});
+searchBox.addEventListener("input",()=>{
+  state.search=searchBox.value;
+  renderContent();
+});
+resetBtn.addEventListener("click",resetAll);
+
+/* On page load: only the 3 large knowledge cards are shown. */
+hide(departmentSection);
+hide(topicSection);
+hide(contentSection);
 </script>
 </body>
 </html>
