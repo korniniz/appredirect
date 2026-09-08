@@ -11,7 +11,6 @@
   --muted:#6b7280;
   --line:#e5e7eb;
   --surface:#ffffff;
-  --soft:#f8fafc;
   --accent:#2563eb;
   --accent-soft:#eff6ff;
   --success:#0f766e;
@@ -42,10 +41,10 @@ button{font:inherit;color:inherit}
   text-align:center;
 }
 
-/* Department cards */
+/* Top cards */
 .department-top{
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:16px;
 }
 .department-card{
@@ -104,24 +103,8 @@ button{font:inherit;color:inherit}
   content:"";
   position:absolute;
   inset:0;
-  background:
-    repeating-linear-gradient(105deg,rgba(255,255,255,.13),rgba(255,255,255,.13) 2px,transparent 2px,transparent 11px);
+  background:repeating-linear-gradient(105deg,rgba(255,255,255,.13),rgba(255,255,255,.13) 2px,transparent 2px,transparent 11px);
   opacity:.8;
-}
-.admin-art{
-  background:linear-gradient(135deg,#eef3ff,#dfe8ff 48%,#c7d6ff);
-}
-.admin-art::before{
-  content:"";
-  position:absolute;
-  left:10%;
-  bottom:-12px;
-  width:80%;
-  height:78px;
-  background:
-    linear-gradient(90deg,rgba(66,99,190,.18) 0 16%,transparent 16% 22%,rgba(66,99,190,.22) 22% 38%,transparent 38% 44%,rgba(66,99,190,.18) 44% 60%,transparent 60% 66%,rgba(66,99,190,.22) 66% 82%);
-  transform:skewX(-8deg);
-  border-radius:10px;
 }
 .hr-art{
   background:linear-gradient(135deg,#fff4ea,#ffe4d8 52%,#ffd7cf);
@@ -141,7 +124,7 @@ button{font:inherit;color:inherit}
 }
 .dept-copy h2{
   margin:0;
-  font-size:clamp(17px,1.6vw,20px);
+  font-size:clamp(18px,1.6vw,21px);
   line-height:1.3;
   font-weight:600;
 }
@@ -163,7 +146,7 @@ button{font:inherit;color:inherit}
 }
 .department-card.active .tick{display:grid}
 
-/* Content area */
+/* Content */
 .content-section{
   margin-top:28px;
   padding-top:22px;
@@ -230,7 +213,6 @@ button{font:inherit;color:inherit}
   border-color:var(--accent);
 }
 
-/* Adaptive-style content rows */
 .content-list{
   margin-top:20px;
   display:flex;
@@ -277,6 +259,11 @@ button{font:inherit;color:inherit}
   font-size:13px;
   line-height:1.45;
 }
+.publish-date{
+  color:#6b7280;
+  font-size:12px;
+  font-weight:600;
+}
 .content-btn{
   min-width:100px;
   min-height:40px;
@@ -301,7 +288,7 @@ button{font:inherit;color:inherit}
 }
 
 @media(max-width:900px){
-  .department-top{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .department-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .content-card{grid-template-columns:120px minmax(0,1fr)}
   .content-btn{grid-column:2;justify-self:start}
 }
@@ -316,7 +303,7 @@ button{font:inherit;color:inherit}
   .content-btn{grid-column:1;width:100%}
 }
 @media(max-width:420px){
-  .filter-btn{width:100%;justify-content:flex-start}
+  .filter-btn{width:auto;justify-content:flex-start}
 }
 </style>
 </head>
@@ -329,19 +316,13 @@ button{font:inherit;color:inherit}
       <button class="department-card" type="button" data-dept="ICT">
         <span class="tick">✓</span>
         <div class="dept-art ict-art"><span class="dept-badge">💻</span></div>
-        <div class="dept-copy"><h2>ICT Department</h2></div>
-      </button>
-
-      <button class="department-card" type="button" data-dept="Admin">
-        <span class="tick">✓</span>
-        <div class="dept-art admin-art"><span class="dept-badge">🏢</span></div>
-        <div class="dept-copy"><h2>Admin Department</h2></div>
+        <div class="dept-copy"><h2>ICT</h2></div>
       </button>
 
       <button class="department-card" type="button" data-dept="HR">
         <span class="tick">✓</span>
         <div class="dept-art hr-art"><span class="dept-badge">👥</span></div>
-        <div class="dept-copy"><h2>HR Department</h2></div>
+        <div class="dept-copy"><h2>HR</h2></div>
       </button>
     </div>
   </header>
@@ -349,13 +330,13 @@ button{font:inherit;color:inherit}
   <section class="content-section hidden" id="contentSection">
     <div class="content-header">
       <div>
-        <h3 id="contentTitle">Department Knowledge</h3>
-        <p>All knowledge from the selected department is shown below. Use filters to narrow the list.</p>
+        <h3 id="contentTitle">Knowledge</h3>
+        <p id="contentSubtitle">All knowledge from the selected area is shown below. The newest content appears first by default.</p>
       </div>
       <div class="count" id="contentCount"></div>
     </div>
 
-    <div class="filter-block">
+    <div class="filter-block" id="categoriesBlock">
       <div class="filter-label">Categories</div>
       <div class="filter-row" id="typeFilters"></div>
     </div>
@@ -371,32 +352,23 @@ button{font:inherit;color:inherit}
 
 <script>
 const data = [
-  {dept:"ICT",type:"Tips & Tricks",topic:"Microsoft Teams",icon:"💬",title:"Mute Microsoft Teams Notifications",desc:"Reduce interruptions by muting chat and channel notifications during meetings or focus time.",time:"3 min read",owner:"ICT Support"},
-  {dept:"ICT",type:"Tips & Tricks",topic:"Microsoft Teams",icon:"📌",title:"Pin Important Chats in Teams",desc:"Keep important conversations at the top of the chat list for quicker access.",time:"2 min read",owner:"ICT Support"},
-  {dept:"ICT",type:"Tips & Tricks",topic:"Microsoft Outlook",icon:"✉️",title:"Schedule an Email to Send Later",desc:"Write your email now and choose when Outlook should send it.",time:"2 min read",owner:"ICT Support"},
-  {dept:"ICT",type:"Tips & Tricks",topic:"PowerPoint",icon:"📊",title:"Present with Speaker Notes",desc:"Use Presenter View to see notes while the audience sees only the slides.",time:"3 min read",owner:"ICT Support"},
-  {dept:"ICT",type:"Tips & Tricks",topic:"Excel",icon:"📈",title:"Format Data Faster with Tables",desc:"Turn a range into a formatted table for easier filtering and analysis.",time:"3 min read",owner:"ICT Support"},
-  {dept:"ICT",type:"Tips & Tricks",topic:"Linkus",icon:"☎️",title:"Use Linkus Presence Status",desc:"Set your presence so colleagues can quickly see whether you are available or busy.",time:"2 min read",owner:"ICT Support"},
+  {dept:"ICT",type:"Tips & Tricks",topic:"Microsoft Teams",icon:"💬",title:"Mute Microsoft Teams Notifications",desc:"Reduce interruptions by muting chat and channel notifications during meetings or focus time.",publishDate:"2026-09-05"},
+  {dept:"ICT",type:"Tips & Tricks",topic:"Microsoft Teams",icon:"📌",title:"Pin Important Chats in Teams",desc:"Keep important conversations at the top of the chat list for quicker access.",publishDate:"2026-09-03"},
+  {dept:"ICT",type:"Tips & Tricks",topic:"Microsoft Outlook",icon:"✉️",title:"Schedule an Email to Send Later",desc:"Write your email now and choose when Outlook should send it.",publishDate:"2026-09-01"},
+  {dept:"ICT",type:"Tips & Tricks",topic:"PowerPoint",icon:"📊",title:"Present with Speaker Notes",desc:"Use Presenter View to see notes while the audience sees only the slides.",publishDate:"2026-08-29"},
+  {dept:"ICT",type:"Tips & Tricks",topic:"Excel",icon:"📈",title:"Format Data Faster with Tables",desc:"Turn a range into a formatted table for easier filtering and analysis.",publishDate:"2026-08-26"},
+  {dept:"ICT",type:"Tips & Tricks",topic:"Linkus",icon:"☎️",title:"Use Linkus Presence Status",desc:"Set your presence so colleagues can quickly see whether you are available or busy.",publishDate:"2026-08-22"},
 
-  {dept:"ICT",type:"How-to Guide",topic:"Microsoft Outlook",icon:"📩",title:"How to Set Automatic Reply in Outlook",desc:"Configure automatic replies when you are on leave or unavailable.",time:"4 min read",owner:"ICT Support"},
-  {dept:"ICT",type:"How-to Guide",topic:"Microsoft Teams",icon:"🎥",title:"How to Create a Teams Meeting",desc:"Create a meeting, invite participants, and configure meeting options.",time:"5 min read",owner:"ICT Support"},
-  {dept:"ICT",type:"How-to Guide",topic:"Linkus",icon:"💻",title:"How to Use Linkus on Laptop",desc:"Install, sign in, and use Linkus for calls, contacts, and communication.",time:"5 min read",owner:"ICT Support"},
-  {dept:"ICT",type:"General Knowledge",topic:"Security",icon:"🛡️",title:"What is Multi-Factor Authentication?",desc:"Understand why MFA is required and how it protects company accounts.",time:"4 min read",owner:"ICT Security"},
-  {dept:"ICT",type:"General Knowledge",topic:"Microsoft 365",icon:"☁️",title:"Microsoft 365 Services Overview",desc:"Learn which Microsoft 365 services are available and what each one is used for.",time:"5 min read",owner:"ICT Support"},
+  {dept:"ICT",type:"How-to Guide",topic:"Microsoft Outlook",icon:"📩",title:"How to Set Automatic Reply in Outlook",desc:"Configure automatic replies when you are on leave or unavailable.",publishDate:"2026-09-07"},
+  {dept:"ICT",type:"How-to Guide",topic:"Microsoft Teams",icon:"🎥",title:"How to Create a Teams Meeting",desc:"Create a meeting, invite participants, and configure meeting options.",publishDate:"2026-09-06"},
+  {dept:"ICT",type:"How-to Guide",topic:"Linkus",icon:"💻",title:"How to Use Linkus on Laptop",desc:"Install, sign in, and use Linkus for calls, contacts, and communication.",publishDate:"2026-08-31"},
+  {dept:"ICT",type:"General Knowledge",topic:"Security",icon:"🛡️",title:"What is Multi-Factor Authentication?",desc:"Understand why MFA is required and how it protects company accounts.",publishDate:"2026-09-04"},
+  {dept:"ICT",type:"General Knowledge",topic:"Microsoft 365",icon:"☁️",title:"Microsoft 365 Services Overview",desc:"Learn which Microsoft 365 services are available and what each one is used for.",publishDate:"2026-08-28"},
 
-  {dept:"Admin",type:"Tips & Tricks",topic:"Meeting Room",icon:"🏢",title:"Choose the Right Meeting Room",desc:"Match the room size and available equipment to the number of participants.",time:"2 min read",owner:"Admin Team"},
-  {dept:"Admin",type:"Tips & Tricks",topic:"Office",icon:"🪑",title:"Prepare Shared Spaces Before Use",desc:"Simple reminders for keeping shared office areas ready for the next user.",time:"2 min read",owner:"Admin Team"},
-  {dept:"Admin",type:"How-to Guide",topic:"Meeting Room",icon:"📅",title:"How to Book a Meeting Room",desc:"Choose an available room, select a time, and complete the booking.",time:"3 min read",owner:"Admin Team"},
-  {dept:"Admin",type:"How-to Guide",topic:"Travel",icon:"✈️",title:"How to Submit a Business Travel Request",desc:"Prepare and submit the required travel information for approval.",time:"5 min read",owner:"Admin Team"},
-  {dept:"Admin",type:"General Knowledge",topic:"Meeting Room",icon:"📋",title:"Meeting Room Usage Guidelines",desc:"Rules for booking, equipment usage, cleanliness, and cancellation.",time:"4 min read",owner:"Admin Team"},
-  {dept:"Admin",type:"General Knowledge",topic:"Office",icon:"🏬",title:"Office Facilities Information",desc:"Reference information about shared facilities, spaces, and support contacts.",time:"5 min read",owner:"Admin Team"},
-
-  {dept:"HR",type:"Tips & Tricks",topic:"Employee Tips",icon:"👥",title:"Prepare Your Leave Request Before Submission",desc:"Check dates, remaining balance, and supporting information before submitting leave.",time:"2 min read",owner:"HR Team"},
-  {dept:"HR",type:"Tips & Tricks",topic:"Benefits",icon:"💡",title:"Check Your Benefits Information Early",desc:"Review benefits information before contacting HR so common questions can be answered faster.",time:"2 min read",owner:"HR Team"},
-  {dept:"HR",type:"How-to Guide",topic:"Leave",icon:"🗓️",title:"How to Request Annual Leave",desc:"Follow the standard process to submit and track an annual leave request.",time:"4 min read",owner:"HR Team"},
-  {dept:"HR",type:"How-to Guide",topic:"Employee Information",icon:"📝",title:"How to Update Employee Information",desc:"Follow the standard process for updating your employee profile information.",time:"4 min read",owner:"HR Team"},
-  {dept:"HR",type:"General Knowledge",topic:"Leave",icon:"📄",title:"Company Leave Policy",desc:"Overview of leave types, eligibility, approval rules, and employee responsibilities.",time:"6 min read",owner:"HR Team"},
-  {dept:"HR",type:"General Knowledge",topic:"Benefits",icon:"🎁",title:"Employee Benefits Overview",desc:"Reference information about the company's standard employee benefits.",time:"5 min read",owner:"HR Team"}
+  {dept:"HR",type:"How-to Guide",topic:"Leave",icon:"🗓️",title:"How to Request Annual Leave",desc:"Follow the standard process to submit and track an annual leave request.",publishDate:"2026-09-08"},
+  {dept:"HR",type:"How-to Guide",topic:"Employee Information",icon:"📝",title:"How to Update Employee Information",desc:"Follow the standard process for updating your employee profile information.",publishDate:"2026-09-02"},
+  {dept:"HR",type:"General Knowledge",topic:"Leave",icon:"📄",title:"Company Leave Policy",desc:"Overview of leave types, eligibility, approval rules, and employee responsibilities.",publishDate:"2026-09-01"},
+  {dept:"HR",type:"General Knowledge",topic:"Benefits",icon:"🎁",title:"Employee Benefits Overview",desc:"Reference information about the company's standard employee benefits.",publishDate:"2026-08-27"}
 ];
 
 const state = {
@@ -409,13 +381,30 @@ const deptCards = [...document.querySelectorAll(".department-card")];
 const contentSection = document.getElementById("contentSection");
 const contentTitle = document.getElementById("contentTitle");
 const contentCount = document.getElementById("contentCount");
+const categoriesBlock = document.getElementById("categoriesBlock");
 const typeFilters = document.getElementById("typeFilters");
 const topicFilters = document.getElementById("topicFilters");
 const contentList = document.getElementById("contentList");
 
 function uniq(arr){ return [...new Set(arr)]; }
 
+function formatDate(dateString){
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+}
+
 function renderTypeFilters(){
+  if(state.dept === "HR"){
+    categoriesBlock.style.display = "none";
+    typeFilters.innerHTML = "";
+    return;
+  }
+
+  categoriesBlock.style.display = "";
   const types = ["All","Tips & Tricks","How-to Guide","General Knowledge"];
   typeFilters.innerHTML = types.map(type => `
     <button type="button"
@@ -437,12 +426,15 @@ function renderTypeFilters(){
 }
 
 function renderTopicFilters(){
-  let rows = data.filter(x=>x.dept===state.dept);
-  if(state.type!=="All") rows = rows.filter(x=>x.type===state.type);
+  let rows = data.filter(x => x.dept === state.dept);
 
-  const topics = ["All", ...uniq(rows.map(x=>x.topic))];
+  if(state.dept !== "HR" && state.type !== "All"){
+    rows = rows.filter(x => x.type === state.type);
+  }
 
-  if(!topics.includes(state.topic)) state.topic="All";
+  const topics = ["All", ...uniq(rows.map(x => x.topic))];
+
+  if(!topics.includes(state.topic)) state.topic = "All";
 
   topicFilters.innerHTML = topics.map(topic=>`
     <button type="button"
@@ -462,14 +454,17 @@ function renderTopicFilters(){
 }
 
 function renderContent(){
-  let rows = data.filter(x=>x.dept===state.dept);
+  let rows = data.filter(x => x.dept === state.dept);
 
-  if(state.type!=="All"){
-    rows = rows.filter(x=>x.type===state.type);
+  if(state.dept !== "HR" && state.type !== "All"){
+    rows = rows.filter(x => x.type === state.type);
   }
-  if(state.topic!=="All"){
-    rows = rows.filter(x=>x.topic===state.topic);
+
+  if(state.topic !== "All"){
+    rows = rows.filter(x => x.topic === state.topic);
   }
+
+  rows.sort((a,b) => new Date(b.publishDate) - new Date(a.publishDate));
 
   contentCount.textContent = `${rows.length} knowledge item${rows.length===1 ? "" : "s"}`;
 
@@ -482,10 +477,10 @@ function renderContent(){
     <article class="content-card">
       <div class="content-thumb">${x.icon}</div>
       <div>
-        <div class="tag">${x.type} • ${x.topic}</div>
+        <div class="tag">${state.dept === "HR" ? x.topic : x.type + " • " + x.topic}</div>
         <h4>${x.title}</h4>
         <p>${x.desc}</p>
-
+        <div class="publish-date">Published: ${formatDate(x.publishDate)}</div>
       </div>
       <button type="button" class="content-btn" data-title="${x.title.replace(/"/g,"&quot;")}">View Content</button>
     </article>
@@ -507,9 +502,10 @@ function selectDepartment(dept, card){
   state.type = "All";
   state.topic = "All";
 
-  deptCards.forEach(c=>c.classList.toggle("active", c===card));
+  deptCards.forEach(c => c.classList.toggle("active", c === card));
 
   contentTitle.textContent = `${dept} Knowledge`;
+
   renderTypeFilters();
   renderTopicFilters();
   renderContent();
