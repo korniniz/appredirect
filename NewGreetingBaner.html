@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greeting & Weather Banner</title>
+<style>
+:root {
+    --bg-start: #3E5F94;
+    --bg-end: #304D7A;
+    --fg: #FFFFFF;
+    --icon: #FFE4A3;
+    --angle: 110deg;
+}
+body {
+    margin: 0;
+    padding: 12px;
+    font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
+    background: transparent;
+}
+.hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 10px;
+    padding: 20px 40px;
+    background: linear-gradient(var(--angle), var(--bg-start), var(--bg-end));
+    border-radius: 32px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12),
+                inset 0 0 0 1px rgba(255,255,255,.06);
+    overflow: hidden;
+    color: var(--fg);
+}
+.greeting { font-size: 28px; font-weight: 600; letter-spacing: -.5px; }
+.date { margin-top: 6px; font-size: 14px; opacity: .85; letter-spacing: .1px; }
+.weather { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.weather-icon { font-size: 40px; color: var(--icon); }
+.weather-icon svg { width: 40px; height: 40px; vertical-align: middle; }
+.temp { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
+.city { font-size: 12px; opacity: .75; }
+/* The editor is never displayed in ordinary banner mode. */
+.editor[hidden] { display: none !important; }
+.editor, .editor * { box-sizing: border-box; }
+.editor {
+    margin: 16px 0 0;
+    padding: 24px;
+    border: 1px solid #E0E5EE;
+    border-radius: 20px;
+    background: #F7F9FC;
+    color: #20304A;
+    font-size: 14px;
+}
+.editor h1 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+.editor p { margin: 0 0 16px; color: #526178; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 14px; }
+.field { display: grid; gap: 6px; font-weight: 600; }
+.color-field { display: flex; align-items: center; gap: 8px; }
+input[type=color] { width: 44px; height: 36px; padding: 3px; border: 1px solid #C7D0DE; border-radius: 8px; background: white; cursor: pointer; }
+input[type=text], input[type=url], textarea { width: 100%; min-width: 0; border: 1px solid #C7D0DE; background: white; color: #20304A; border-radius: 8px; padding: 9px 10px; font: inherit; }
+.color-field input[type=text] { width: 100px; }
+input[type=range] { width: 100%; accent-color: #3E5F94; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+button { font: inherit; font-weight: 600; padding: 9px 14px; border: 1px solid #C7D0DE; border-radius: 9px; background: white; color: #20304A; cursor: pointer; }
+button.primary { background: #3E5F94; color: white; border-color: #3E5F94; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #3E5F94; outline-offset: 2px; }
+.output { display: grid; gap: 6px; margin-top: 12px; }
+.output label { font-weight: 600; }
+textarea { resize: vertical; }
+.status { min-height: 20px; margin-top: 10px; color: #526178; }
+.presets { display:flex; flex-wrap:wrap; gap:8px; margin: 8px 0 18px; }
+.preset { display:flex; align-items:center; gap:8px; }
+.swatch { width:22px; height:22px; border-radius:50%; border:1px solid #0001; }
+</style>
+</head>
+<body>
+<div class="hero">
+    <div>
+        <div class="greeting" id="greeting"></div>
+        <div class="date" id="date"></div>
+    </div>
+    <div class="weather">
+        <div class="weather-icon">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="24" cy="24" r="10" fill="currentColor" fill-opacity=".12"/>
+                <path d="M24 4 V9 M24 39 V44 M4 24 H9 M39 24 H44 M9.9 9.9 L13.4 13.4 M34.6 34.6 L38.1 38.1 M9.9 38.1 L13.4 34.6 M34.6 13.4 L38.1 9.9"/>
+            </svg>
+        </div>
+        <div>
+            <div class="temp" id="temp">--°C</div>
+            <div class="city">Yannawa, Bangkok</div>
+        </div>
+    </div>
+</div>
+<section class="editor" id="editor" hidden>
+    <h1>Banner Designer</h1>
+    <p>Customize your banner, preview changes, and copy a clean URL or SharePoint embed code.</p>
+    <strong>Color presets</strong>
+    <div class="presets" id="presets"></div>
+    <div class="fields" id="colorFields"></div>
+    <div class="field" style="margin-top:16px">
+        <label for="angle">Gradient direction: <span id="angleValue">110</span>°</label>
+        <input id="angle" type="range" min="0" max="360" value="110">
+    </div>
+    <div class="output">
+        <label for="baseUrl">Hosted banner URL (HTTPS)</label>
+        <input id="baseUrl" type="url" placeholder="https://your-domain/banner/greeting-banner.html">
+    </div>
+    <div class="output">
+        <label for="bannerUrl">Banner-only URL</label>
+        <textarea id="bannerUrl" rows="2" readonly></textarea>
+    </div>
+    <div class="output">
+        <label for="embedCode">SharePoint iframe embed code</label>
+        <textarea id="embedCode" rows="3" readonly></textarea>
+    </div>
+    <div class="actions">
+        <button class="primary" id="copyEmbed">Copy Embed Code</button>
+        <button id="copyUrl">Copy Banner URL</button>
+        <button id="openBanner">Open Banner</button>
+        <button id="reset">Reset Colors</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+</section>
+<script>
+const defaults = { start: '#3E5F94', end: '#304D7A', text: '#FFFFFF', icon: '#FFE4A3', angle: 110 };
+const cssVars = { start: '--bg-start', end: '--bg-end', text: '--fg', icon: '--icon' };
+const labels = { start: 'Background start', end: 'Background end', text: 'Text color', icon: 'Weather icon color' };
+const params = new URLSearchParams(location.search);
+const settings = { ...defaults };
+const isHex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+const $ = id => document.getElementById(id);
+for (const key of Object.keys(cssVars)) {
+    const v = params.get(key);
+    if (v && isHex('#' + v)) settings[key] = '#' + v.toUpperCase();
+}
+if (params.has('angle') && /^\d{1,3}$/.test(params.get('angle'))) {
+    settings.angle = Math.min(360, Number(params.get('angle')));
+}
+function applyTheme() {
+    for (const [key, css] of Object.entries(cssVars)) document.documentElement.style.setProperty(css, settings[key]);
+    document.documentElement.style.setProperty('--angle', settings.angle + 'deg');
+}
+applyTheme();
+function updateGreeting() {
+    const now = new Date();
+    const hour = now.getHours();
+    $('greeting').textContent = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
+    $('date').textContent = now.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+}
+updateGreeting();
+setInterval(updateGreeting, 60000);
+fetch('https://api.open-meteo.com/v1/forecast?latitude=13.695995306563452&longitude=100.53757141212388&current=temperature_2m')
+    .then(r => { if (!r.ok) throw new Error('Weather unavailable'); return r.json(); })
+    .then(data => { const t = data.current?.temperature_2m; if (Number.isFinite(t)) $('temp').textContent = t.toFixed(1) + '°C'; })
+    .catch(() => { $('temp').textContent = '--°C'; });
+
+// Editor mode is opt-in. Embedded URLs never include edit=1.
+if (params.get('edit') === '1') {
+    $('editor').hidden = false;
+    const controls = {};
+    const presets = [
+        ['Corporate Blue', '#3E5F94', '#304D7A', '#FFFFFF', '#FFE4A3'],
+        ['Midnight Navy', '#203B63', '#142640', '#FFFFFF', '#BBD8FF'],
+        ['Ocean Teal', '#156E76', '#104850', '#FFFFFF', '#FDE5A5'],
+        ['Soft Slate', '#E8EFF8', '#D7E4F4', '#243A5A', '#B27619'],
+        ['Charcoal', '#414B5B', '#252D39', '#FFFFFF', '#FFE4A3']
+    ];
+    if (location.protocol === 'https:') {
+        const base = new URL(location.href); base.search = ''; base.hash = '';
+        $('baseUrl').value = base.href;
+    }
+    function makeUrl() {
+        try {
+            const url = new URL($('baseUrl').value.trim());
+            if (url.protocol !== 'https:' || url.username || url.password) return null;
+            url.search = ''; url.hash = '';
+            for (const key of Object.keys(cssVars)) url.searchParams.set(key, settings[key].slice(1));
+            url.searchParams.set('angle', settings.angle);
+            return url.href;
+        } catch { return null; }
+    }
+    function refreshOutput() {
+        applyTheme();
+        const url = makeUrl();
+        $('bannerUrl').value = url || '';
+        const safeUrl = url ? url.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
+        $('embedCode').value = url ? `<iframe src="${safeUrl}" width="100%" height="140" style="border:0;" title="Greeting and weather banner"></iframe>` : '';
+        $('copyEmbed').disabled = $('copyUrl').disabled = $('openBanner').disabled = !url;
+        $('status').textContent = url ? 'Ready to embed. Custom colors are saved in the generated URL.' : 'Enter the HTTPS URL where this HTML file will be hosted to generate embed code.';
+    }
+    function syncControls() {
+        for (const key of Object.keys(cssVars)) {
+            controls[key].picker.value = settings[key];
+            controls[key].hex.value = settings[key];
+        }
+        $('angle').value = settings.angle;
+        $('angleValue').textContent = settings.angle;
+        refreshOutput();
+    }
+    for (const key of Object.keys(cssVars)) {
+        const field = document.createElement('div'); field.className = 'field';
+        const label = document.createElement('label'); label.htmlFor = key + 'Picker'; label.textContent = labels[key];
+        const row = document.createElement('div'); row.className = 'color-field';
+        const picker = document.createElement('input'); picker.type = 'color'; picker.id = key + 'Picker'; picker.value = settings[key];
+        const hex = document.createElement('input'); hex.type = 'text'; hex.maxLength = 7; hex.value = settings[key]; hex.setAttribute('aria-label', labels[key] + ' HEX');
+        picker.addEventListener('input', () => { settings[key] = picker.value.toUpperCase(); hex.value = settings[key]; refreshOutput(); });
+        hex.addEventListener('input', () => { if (isHex(hex.value)) { settings[key] = hex.value.toUpperCase(); picker.value = settings[key]; refreshOutput(); } });
+        hex.addEventListener('blur', () => { hex.value = settings[key]; });
+        row.append(picker, hex); field.append(label, row); $('colorFields').append(field);
+        controls[key] = {picker, hex};
+    }
+    for (const [name,start,end,fg,icon] of presets) {
+        const b = document.createElement('button'); b.className = 'preset';
+        const swatch = document.createElement('span'); swatch.className = 'swatch'; swatch.style.background = `linear-gradient(110deg, ${start}, ${end})`;
+        b.append(swatch, document.createTextNode(name));
+        b.addEventListener('click', () => { Object.assign(settings, {start, end, text:fg, icon, angle:110}); syncControls(); });
+        $('presets').append(b);
+    }
+    $('angle').addEventListener('input', () => { settings.angle = Number($('angle').value); $('angleValue').textContent = settings.angle; refreshOutput(); });
+    $('baseUrl').addEventListener('input', refreshOutput);
+    $('reset').addEventListener('click', () => { Object.assign(settings, defaults); syncControls(); });
+    async function copyField(id) {
+        const field = $(id);
+        if (!field.value) return;
+        try { await navigator.clipboard.writeText(field.value); $('status').textContent = 'Copied to clipboard.'; }
+        catch { field.focus(); field.select(); $('status').textContent = 'Press Ctrl+C to copy the selected text.'; }
+    }
+    $('copyEmbed').addEventListener('click', () => copyField('embedCode'));
+    $('copyUrl').addEventListener('click', () => copyField('bannerUrl'));
+    $('openBanner').addEventListener('click', () => { const url = makeUrl(); if(url) window.open(url, '_blank', 'noopener'); });
+    syncControls();
+}
+</script>
+</body>
+</html>
