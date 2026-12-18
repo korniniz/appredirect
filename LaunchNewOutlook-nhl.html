@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opening Outlook…</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: #0c2248;
+      background: #f8fbff;
+      -webkit-font-smoothing: antialiased;
+    }
+    .sky {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 52% 65% at 96% 11%, #b0d9ff 0%, transparent 90%),
+        radial-gradient(ellipse 50% 65% at 7% 89%, #9acbff 1%, transparent 84%),
+        radial-gradient(ellipse 44% 50% at 52% 45%, #fff 25%, transparent 98%),
+        linear-gradient(134deg, #ecf6ff, white 44%, #ddecff 74%, #fafcff);
+    }
+    .sky svg { width: 100%; height: 100% }
+    main {
+      width: min(100%, 620px);
+      padding: clamp(32px, 6vw, 56px) clamp(20px, 5vw, 54px) clamp(30px, 5vw, 46px);
+      position: relative;
+      text-align: center;
+      background: linear-gradient(142deg, #ffffffdc, #ffffff76 55%, #f2faffad);
+      border: 1px solid #ffffffea;
+      border-radius: clamp(30px, 5vw, 46px);
+      box-shadow: 0 32px 78px -26px #1a5eb747, 0 6px 22px -8px #1c5cb41f,
+                  inset 0 2px 3px white, inset 0 -2px 4px #ffffffdf,
+                  inset 0 0 26px #ffffff8a;
+      -webkit-backdrop-filter: blur(28px) saturate(145%);
+      backdrop-filter: blur(28px) saturate(145%);
+    }
+    .outlook {
+      display: block;
+      width: clamp(82px, 14vw, 110px);
+      margin: 0 auto 24px;
+      filter: drop-shadow(0 11px 12px #005ac22e);
+    }
+    h1 {
+      font-size: clamp(25px, 6.5vw, 46px);
+      line-height: 1.16;
+      font-weight: 650;
+      letter-spacing: -.043em;
+      margin: 0;
+    }
+    p { margin: 0; line-height: 1.5 }
+    .help {
+      margin: 14px auto 0;
+      font-size: clamp(16px, 2.8vw, 19px);
+      color: #425874;
+      text-wrap: balance;
+    }
+    a { color: #005dc3; text-underline-offset: 4px; text-decoration-thickness: 1px }
+    a:hover { color: #003988 }
+    a:focus-visible { outline: 3px solid #0876ed; outline-offset: 4px; border-radius: 3px }
+    .track {
+      width: 86%;
+      height: 6px;
+      margin: clamp(30px, 5vw, 42px) auto 18px;
+      background: #3668a51c;
+      border-radius: 10px;
+      box-shadow: inset 0 1px 2px #2a5e9f13, 0 1px 1px white;
+    }
+    #progress {
+      height: 100%;
+      width: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #1063e9, #2197ff 70%, #53c8ff);
+      box-shadow: 0 2px 10px #188bff52;
+    }
+    .countdown { color: #344d6d; font-size: clamp(16px, 3vw, 20px); font-weight: 500 }
+    .countdown a { font-weight: 600; color: inherit; text-decoration: none }
+    .countdown a:hover { text-decoration: underline }
+    strong { font-variant-numeric: tabular-nums; color: #005eca; font-weight: 700 }
+    @media (max-height: 500px) {
+      main { padding-block: 18px }
+      .outlook { width: 58px; margin-bottom: 12px }
+      h1 { font-size: 28px }
+      .help { margin-top: 8px }
+      .track { margin: 18px auto 10px }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="wave" x1=".1" y1=".3" x2=".8" y2=".7">
+          <stop stop-color="#f9fdff"/>
+          <stop offset=".36" stop-color="#82c7ff" stop-opacity=".68"/>
+          <stop offset=".75" stop-color="#3885ff" stop-opacity=".44"/>
+          <stop offset="1" stop-color="#ecfcff" stop-opacity=".7"/>
+        </linearGradient>
+        <linearGradient id="silk" x2="0" y2="1">
+          <stop stop-color="white" stop-opacity=".94"/>
+          <stop offset=".42" stop-color="#d9f7ff" stop-opacity=".36"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="haze" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="32"/>
+        </filter>
+      </defs>
+      <path d="M-120 245 C370 1060 842 630 1072 288 S1370 19 1560 50" fill="none" stroke="url(#wave)" stroke-width="190" filter="url(#haze)"/>
+      <path d="M-50 355 C305 895 723 834 1068 347 Q1320 4 1510 76 L1510 515 C1193 185 921 902 490 858 Q132 854 -50 591Z" fill="url(#wave)" opacity=".67"/>
+      <path d="M-70 415 C325 1017 834 642 1101 351 Q1366 72 1520 122 L1520 900 H-70Z" fill="url(#silk)" stroke="#ffffff8c" stroke-width="2"/>
+      <path d="M-100 754 C311 469 599 975 983 649 S1266 120 1550 202 L1550 970 H-100Z" fill="url(#silk)" opacity=".8"/>
+      <path d="M-50 820 C480 530 754 1176 1500 427 V960 H-50Z" fill="url(#silk)" opacity=".75"/>
+    </svg>
+  </div>
+
+  <main>
+    <svg class="outlook" viewBox="0 0 112 104" aria-hidden="true">
+      <defs>
+        <linearGradient id="back" x2=".8" y2="1">
+          <stop stop-color="#51d6ff"/><stop offset=".5" stop-color="#008df4"/><stop offset="1" stop-color="#0042b9"/>
+        </linearGradient>
+        <linearGradient id="front" x1=".1" y1=".1" x2=".75" y2="1">
+          <stop stop-color="#41dcff"/><stop offset=".65" stop-color="#1288f8"/><stop offset="1" stop-color="#0053c8"/>
+        </linearGradient>
+        <linearGradient id="tile" x1=".14" y1="0" x2=".85" y2="1">
+          <stop stop-color="#17aaff"/><stop offset=".5" stop-color="#006be0"/><stop offset="1" stop-color="#00329e"/>
+        </linearGradient>
+        <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#002a80" flood-opacity=".42"/>
+        </filter>
+      </defs>
+      <path d="M24 41 63 13 108 41V87Q108 96 99 96H33Q24 96 24 87Z" fill="#003eaa"/>
+      <rect x="32" y="6" width="68" height="78" rx="10" fill="url(#back)"/>
+      <path fill="#0054c6" d="M32 29H100V65H32Z"/>
+      <path fill="#009bf7" d="M54 29H77V49H54Z"/>
+      <path fill="#39cdff" d="M77 29H100V49H77Z"/>
+      <path fill="#0080e2" d="M77 49H100V65H77Z"/>
+      <path d="M108 41 36 93Q32 96 40 96H99Q108 96 108 87Z" fill="#0863d2"/>
+      <path d="M108 42 63 73 99 96Q108 96 108 87Z" fill="url(#tile)"/>
+      <path d="M24 41 103 95Q101 96 98 96H33Q24 96 24 87Z" fill="url(#front)"/>
+      <rect x="4" y="29" width="54" height="54" rx="10" fill="url(#tile)" filter="url(#shadow)"/>
+      <ellipse cx="31" cy="56" rx="12.5" ry="14.2" stroke="white" stroke-width="6.4" fill="none"/>
+    </svg>
+
+    <h1>Opening Outlook…</h1>
+    <p class="help">If the app doesn’t open, try <a id="web" href="https://outlook.office.com/" target="_blank" rel="noopener noreferrer">Outlook on the web</a>.</p>
+    <div class="track" aria-hidden="true"><div id="progress"></div></div>
+    <p class="countdown">Redirecting to <a id="intranet" href="https://nhlonline.sharepoint.com/sites/Intranet/">Intranet</a> in <strong role="timer"><span id="sec">10</span>s</strong></p>
+  </main>
+
+  <script>
+    const duration = 10000;
+    const intranet = document.getElementById('intranet');
+    const seconds = document.getElementById('sec');
+    const progress = document.getElementById('progress');
+
+    function startCountdown() {
+      const deadline = Date.now() + duration;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        progress.style.transition = 'width 100ms linear';
+      }
+      function tick() {
+        const remaining = Math.max(0, deadline - Date.now());
+        const value = String(Math.ceil(remaining / 1000));
+        if (seconds.textContent !== value) seconds.textContent = value;
+        progress.style.width = (remaining / duration * 100) + '%';
+        if (remaining <= 0) {
+          window.location.replace(intranet.href);
+          return;
+        }
+        setTimeout(tick, Math.min(100, remaining));
+      }
+      tick();
+    }
+
+    function openOutlook() {
+      const ua = navigator.userAgent;
+      const isWindows = /Windows/i.test(ua);
+      const isMac = /Macintosh/i.test(ua) && navigator.maxTouchPoints <= 1;
+      if (isWindows || isMac) {
+        window.location.href = 'ms-outlook://';
+        if (isMac) {
+          setTimeout(() => {
+            if (!document.hidden && document.hasFocus()) window.location.href = 'outlook://';
+          }, 300);
+        }
+      } else {
+        // Keep this tab available for the Intranet countdown.
+        window.open(document.getElementById('web').href, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    window.addEventListener('load', () => {
+      startCountdown();
+      try { openOutlook(); } catch (error) { console.warn('Outlook launch failed', error); }
+    }, { once: true });
+  </script>
+</body>
+</html>
